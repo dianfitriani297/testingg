@@ -1,5 +1,17 @@
 <?php
 session_start();
+$timeout = 30;
+
+if (isset($_SESSION['LAST_ACTIVITY'])) {
+    if (time() - $_SESSION['LAST_ACTIVITY'] > $timeout) {
+        session_unset();
+        session_destroy();
+        header("Location: /zoopedia/views/user/login.php?pesan=timeout");
+        exit;
+    }
+}
+
+$_SESSION['LAST_ACTIVITY'] = time();
 require_once __DIR__ . '/../../config/koneksi.php';
 require_once __DIR__ . '/../../models/Hewan.php';
 require_once __DIR__ . '/../../models/Kategori.php';
@@ -74,9 +86,9 @@ $kategori = $kategoriModel->findAll();
                   <?php if (!empty($h['gambar'])): ?>
                     <img src="/zoopedia/public/images/hewan/<?= htmlspecialchars($h['gambar']) ?>"
                          alt="<?= htmlspecialchars($h['nama']) ?>"
-                         class="img-hewan-tabel" /> <!-- ← hapus inline style -->
+                         class="img-hewan-tabel">
                   <?php else: ?>
-                    <span class="text-muted text-sm">—</span> <!-- ← hapus inline style -->
+                    <span class="text-muted text-sm">—</span>
                   <?php endif; ?>
                 </td>
                 <td class="font-weight-bold"><?= htmlspecialchars($h['nama']) ?></td>
@@ -106,7 +118,7 @@ $kategori = $kategoriModel->findAll();
     </div>
   </div>
 
-  <!-- Modal Tambah -->
+
   <div class="modal-overlay" id="modalTambah">
     <div class="modal-box">
       <h3>Tambah Hewan</h3>
@@ -127,11 +139,11 @@ $kategori = $kategoriModel->findAll();
         </div>
         <div class="form-group">
           <label>Info / Deskripsi</label>
-          <textarea name="info" placeholder="Fakta unik tentang hewan ini..."></textarea>
+          <textarea name="info" placeholder="Fakta unik tentang hewan ini..." required></textarea>
         </div>
         <div class="form-group">
           <label>Gambar Hewan</label>
-          <input type="file" name="gambar" accept="image/*" />
+          <input type="file" name="gambar" accept="image/*" required />
         </div>
         <div class="modal-btns">
           <button type="button" onclick="document.getElementById('modalTambah').classList.remove('show')" class="btn btn-outline">Batal</button>
@@ -141,7 +153,7 @@ $kategori = $kategoriModel->findAll();
     </div>
   </div>
 
-  <!-- Modal Edit -->
+
   <div class="modal-overlay" id="modalEdit">
     <div class="modal-box">
       <h3>Edit Hewan</h3>
@@ -163,15 +175,15 @@ $kategori = $kategoriModel->findAll();
         </div>
         <div class="form-group">
           <label>Info / Deskripsi</label>
-          <textarea name="info" id="edit-info"></textarea>
+          <textarea name="info" id="edit-info" required></textarea>
         </div>
         <div class="form-group">
-          <label>Gambar Hewan <span class="text-muted text-xs">(kosongkan jika tidak ingin mengubah)</span></label> <!-- ← hapus inline style -->
-          <div id="edit-preview-wrapper" class="edit-preview-wrapper"> 
+          <label>Gambar Hewan <span class="text-muted text-xs">(kosongkan jika tidak ingin mengubah)</span></label>
+          <div id="edit-preview-wrapper" class="edit-preview-wrapper">
             <img id="edit-gambar-preview"
                  src=""
                  alt="Gambar saat ini"
-                 class="img-hewan-tabel" 
+                 class="img-hewan-tabel">
           </div>
           <input type="file" name="gambar" accept="image/*" />
         </div>

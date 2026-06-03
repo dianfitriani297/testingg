@@ -1,5 +1,17 @@
 <?php
 session_start();
+$timeout = 30;
+
+if (isset($_SESSION['LAST_ACTIVITY'])) {
+    if (time() - $_SESSION['LAST_ACTIVITY'] > $timeout) {
+        session_unset();
+        session_destroy();
+        header("Location: /zoopedia/views/user/login.php?pesan=timeout");
+        exit;
+    }
+}
+
+$_SESSION['LAST_ACTIVITY'] = time();
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../models/Hewan.php';
 
@@ -15,7 +27,14 @@ if ($action === 'create') {
     $kategoriId = $_POST['kategori_id'];
     $nama       = trim($_POST['nama']);
     $info       = trim($_POST['info']);
-    $gambar     = '';
+
+    if (empty($kategoriId) || empty($nama) || empty($info) || empty($_FILES['gambar']['name'])) {
+        $_SESSION['error'] = 'Semua field wajib diisi!';
+        header('Location: /zoopedia/views/admin/hewan.php');
+        exit;
+    }
+
+    $gambar = '';
 
     if (!empty($_FILES['gambar']['name'])) {
         $ext    = pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION);
@@ -32,7 +51,14 @@ if ($action === 'update') {
     $kategoriId = $_POST['kategori_id'];
     $nama       = trim($_POST['nama']);
     $info       = trim($_POST['info']);
-    $gambar     = $_POST['gambar_lama'];
+
+    if (empty($kategoriId) || empty($nama) || empty($info)) {
+        $_SESSION['error'] = 'Semua field wajib diisi!';
+        header('Location: /zoopedia/views/admin/hewan.php');
+        exit;
+    }
+
+    $gambar = $_POST['gambar_lama'];
 
     if (!empty($_FILES['gambar']['name'])) {
         $ext        = pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION);
@@ -54,12 +80,12 @@ if ($action === 'update') {
 }
 
 if ($action === 'delete') {
-    $hewan = $hewanModel->findById($_POST['id']); // ← ambil data dulu
+    $hewan = $hewanModel->findById($_POST['id']);
 
     if (!empty($hewan['gambar'])) {
         $filePath = __DIR__ . '/../public/images/hewan/' . $hewan['gambar'];
         if (file_exists($filePath)) {
-            unlink($filePath); // ← hapus file gambar dari folder
+            unlink($filePath);
         }
     }
 

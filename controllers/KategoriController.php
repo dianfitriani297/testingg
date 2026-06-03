@@ -1,5 +1,17 @@
 <?php
 session_start();
+$timeout = 30;
+
+if (isset($_SESSION['LAST_ACTIVITY'])) {
+    if (time() - $_SESSION['LAST_ACTIVITY'] > $timeout) {
+        session_unset();
+        session_destroy();
+        header("Location: /zoopedia/views/user/login.php?pesan=timeout");
+        exit;
+    }
+}
+
+$_SESSION['LAST_ACTIVITY'] = time();
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../models/Kategori.php';
 
@@ -14,7 +26,14 @@ $action = $_POST['action'] ?? '';
 if ($action === 'create') {
     $nama      = trim($_POST['nama']);
     $deskripsi = trim($_POST['deskripsi']);
-    $gambar    = '';
+
+    if (empty($nama) || empty($deskripsi) || empty($_FILES['gambar']['name'])) {
+        $_SESSION['error'] = 'Semua field wajib diisi!';
+        header('Location: /zoopedia/views/admin/kategori.php');
+        exit;
+    }
+
+    $gambar = '';
 
     if (!empty($_FILES['gambar']['name'])) {
         $ext    = pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION);
@@ -30,11 +49,18 @@ if ($action === 'update') {
     $id        = $_POST['id'];
     $nama      = trim($_POST['nama']);
     $deskripsi = trim($_POST['deskripsi']);
-    $gambar    = $_POST['gambar_lama'];
+
+    if (empty($nama) || empty($deskripsi)) {
+        $_SESSION['error'] = 'Semua field wajib diisi!';
+        header('Location: /zoopedia/views/admin/kategori.php');
+        exit;
+    }
+
+    $gambar = $_POST['gambar_lama'];
 
     if (!empty($_FILES['gambar']['name'])) {
         $ext        = pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION);
-        $gambarBaru = strtolower(str_replace(' ', '-', $nama)) . '.' . $ext; // ← fix: hapus "L" typo
+        $gambarBaru = strtolower(str_replace(' ', '-', $nama)) . '.' . $ext;
 
         if (!empty($_POST['gambar_lama']) && $_POST['gambar_lama'] !== $gambarBaru) {
             $fileLama = __DIR__ . '/../public/images/kategori/' . $_POST['gambar_lama'];
@@ -52,12 +78,12 @@ if ($action === 'update') {
 }
 
 if ($action === 'delete') {
-    $kategori = $kategoriModel->findById($_POST['id']); // ← tambahan: ambil data dulu
+    $kategori = $kategoriModel->findById($_POST['id']);
 
     if (!empty($kategori['gambar'])) {
         $filePath = __DIR__ . '/../public/images/kategori/' . $kategori['gambar'];
         if (file_exists($filePath)) {
-            unlink($filePath); // ← tambahan: hapus file gambar dari folder
+            unlink($filePath);
         }
     }
 

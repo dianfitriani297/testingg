@@ -1,5 +1,17 @@
 <?php
 session_start();
+$timeout = 30;
+
+if (isset($_SESSION['LAST_ACTIVITY'])) {
+    if (time() - $_SESSION['LAST_ACTIVITY'] > $timeout) {
+        session_unset();
+        session_destroy();
+        header("Location: /zoopedia/views/user/login.php?pesan=timeout");
+        exit;
+    }
+}
+
+$_SESSION['LAST_ACTIVITY'] = time();
 
 require_once __DIR__ . '/../../config/koneksi.php';
 require_once __DIR__ . '/../../models/Kategori.php';
@@ -83,9 +95,9 @@ $kategori = $kategoriModel->findAll();
                   <?php if (!empty($kat['gambar'])): ?>
                     <img src="/zoopedia/public/images/kategori/<?= htmlspecialchars($kat['gambar']) ?>"
                          alt="<?= htmlspecialchars($kat['nama']) ?>"
-                         class="img-hewan-tabel"
+                         class="img-hewan-tabel">
                   <?php else: ?>
-                    <span class="text-muted text-sm">—</span> 
+                    <span class="text-muted text-sm">—</span>
                   <?php endif; ?>
                 </td>
                 <td class="font-weight-bold">
@@ -140,11 +152,11 @@ $kategori = $kategoriModel->findAll();
         </div>
         <div class="form-group">
           <label>Deskripsi</label>
-          <textarea name="deskripsi" placeholder="Deskripsi kategori..."></textarea>
+          <textarea name="deskripsi" placeholder="Deskripsi kategori..." required></textarea>
         </div>
         <div class="form-group">
           <label>Gambar Kategori</label>
-          <input type="file" name="gambar" accept="image/*" />
+          <input type="file" name="gambar" accept="image/*" required />
         </div>
         <div class="modal-btns">
           <button type="button" onclick="document.getElementById('modalTambah').classList.remove('show')" class="btn btn-outline">Batal</button>
@@ -167,15 +179,15 @@ $kategori = $kategoriModel->findAll();
         </div>
         <div class="form-group">
           <label>Deskripsi</label>
-          <textarea name="deskripsi" id="edit-deskripsi"></textarea>
+          <textarea name="deskripsi" id="edit-deskripsi" required></textarea>
         </div>
         <div class="form-group">
-          <label>Gambar Kategori <span class="text-muted text-xs">(kosongkan jika tidak ingin mengubah)</span></label> 
+          <label>Gambar Kategori <span class="text-muted text-xs">(kosongkan jika tidak ingin mengubah)</span></label>
           <div id="edit-preview-wrapper" class="edit-preview-wrapper">
             <img id="edit-gambar-preview"
                  src=""
                  alt="Gambar saat ini"
-                 class="img-hewan-tabel" 
+                 class="img-hewan-tabel">
           </div>
           <input type="file" name="gambar" accept="image/*" />
         </div>
